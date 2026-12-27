@@ -234,7 +234,7 @@ beadie = { version = "0.4", optional = true }
 # because the entire physical stack is preserved across a switch.
 # Sibling project: ../krio. Unix-only stack guard pages; heap
 # fallback elsewhere. WASM uses a separate Promise/Future bridge.
-krio-fiber = { git = "https://github.com/darmie/krio.git", rev = "286f5e0710e20772179fc2ca96f6fda8d13e3a70", optional = true }
+krio-fiber = { git = "https://github.com/darmie/krio.git", rev = "ecf740f8de98965d3c0f238b4d22636318821836", optional = true }
 
 # In-tree allocator. See the `wlift_alloc` feature above for the
 # binary-only opt-in mechanism. Plugins pull this in directly
