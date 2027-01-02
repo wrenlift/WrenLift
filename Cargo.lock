@@ -302,7 +302,7 @@ dependencies = [
 [[package]]
 name = "ash_wasm_link"
 version = "0.1.0"
-source = "git+https://github.com/rayzor-blade/ash?rev=430b044b5f3834e769ed7fff4b69d0115c3087a8#430b044b5f3834e769ed7fff4b69d0115c3087a8"
+source = "git+https://github.com/rayzor-blade/ash?rev=5d9d1bf2691c9f297b8cf9691fbca7b5a378011f#5d9d1bf2691c9f297b8cf9691fbca7b5a378011f"
 dependencies = [
  "anyhow",
  "object 0.38.1",
@@ -313,7 +313,7 @@ dependencies = [
 [[package]]
 name = "ash_wasm_runtime"
 version = "0.1.0"
-source = "git+https://github.com/rayzor-blade/ash?rev=430b044b5f3834e769ed7fff4b69d0115c3087a8#430b044b5f3834e769ed7fff4b69d0115c3087a8"
+source = "git+https://github.com/rayzor-blade/ash?rev=5d9d1bf2691c9f297b8cf9691fbca7b5a378011f#5d9d1bf2691c9f297b8cf9691fbca7b5a378011f"
 dependencies = [
  "anyhow",
  "ash_wasm_link",
