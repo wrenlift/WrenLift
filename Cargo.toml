@@ -216,7 +216,7 @@ cranelift-object = { git = "https://github.com/bytecodealliance/wasmtime.git", r
 target-lexicon = { version = "0.13", optional = true }
 # Links a wasm AOT program against the prelinked runtime object in
 # process, so building one needs no wasm-ld. Ash's linker, pinned by rev.
-ash_wasm_link = { git = "https://github.com/rayzor-blade/ash", rev = "312b4a4f0da6cf3f26807aa3d3d6b2dd01da3f56", optional = true }
+ash_wasm_link = { git = "https://github.com/rayzor-blade/ash", rev = "430b044b5f3834e769ed7fff4b69d0115c3087a8", optional = true }
 # LLVM 21, the same pin as Ash so its lowering patterns carry over;
 # linked against the shared library where one is installed.
 # The host targets and WebAssembly, for AOT to wasm32: inkwell's default
@@ -259,7 +259,7 @@ wlift_region = { path = "crates/wlift_region", optional = true }
 # The host `wlift program.wasm` runs a wasm AOT program on: ash's
 # wasmtime host, which answers the fiber, socket and library imports.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-ash_wasm_runtime = { git = "https://github.com/rayzor-blade/ash", rev = "312b4a4f0da6cf3f26807aa3d3d6b2dd01da3f56", default-features = false, features = ["native"], optional = true }
+ash_wasm_runtime = { git = "https://github.com/rayzor-blade/ash", rev = "430b044b5f3834e769ed7fff4b69d0115c3087a8", default-features = false, features = ["native"], optional = true }
 tokio = { version = "1", features = ["rt"], optional = true }
 
 [target.'cfg(windows)'.dependencies]
@@ -282,7 +282,7 @@ getrandom = { version = "0.3", features = ["wasm_js"] }
 getrandom_02 = { package = "getrandom", version = "0.2", features = ["js"] }
 # Fibers for compiled wasm: the guest half of ash's wasm runtime, which
 # suspends through the host imports ash's hosts answer.
-ash_wasm_runtime = { git = "https://github.com/rayzor-blade/ash", rev = "312b4a4f0da6cf3f26807aa3d3d6b2dd01da3f56", default-features = false, features = ["guest"] }
+ash_wasm_runtime = { git = "https://github.com/rayzor-blade/ash", rev = "430b044b5f3834e769ed7fff4b69d0115c3087a8", default-features = false, features = ["guest"] }
 # `std::time::Instant::now` compiles on wasm32-unknown-unknown but
 # panics at runtime. `web-time` re-exports the same `Instant` /
 # `SystemTime` API backed by `performance.now()` / `Date.now()`,
