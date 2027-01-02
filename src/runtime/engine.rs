@@ -4674,6 +4674,36 @@ impl ExecutionEngine {
         top_tier_ceiling(mir, &inline_site)
     }
 
+    /// Whether a loop of `id` reads elements and the baseline has
+    /// recorded a kind for none of them.
+    #[cfg(feature = "host")]
+    fn has_unprofiled_loop(&mut self, id: FuncId) -> bool {
+        use crate::mir::Instruction;
+        use crate::mir::opt::licm::{
+            compute_dominators, compute_rpo, detect_loops, merge_loops_by_header,
+        };
+        let (Some(mir), Some(bc)) = (self.get_mir(id), self.ensure_bytecode(id)) else {
+            return false;
+        };
+        // SAFETY: the profile is this function's, written only by code
+        // running on this thread.
+        let kinds = unsafe { &*(*bc).result_kinds.get() };
+        let rpo = compute_rpo(&mir);
+        let idom = compute_dominators(&mir, &rpo);
+        merge_loops_by_header(&detect_loops(&mir, &idom))
+            .iter()
+            .any(|lp| {
+                let mut reads = lp
+                    .body
+                    .iter()
+                    .flat_map(|b| &mir.blocks[b.0 as usize].instructions)
+                    .filter(|(_, inst)| matches!(inst, Instruction::SubscriptGet { .. }))
+                    .map(|(dst, _)| kinds.get(dst.0 as usize).copied().unwrap_or(0))
+                    .peekable();
+                reads.peek().is_some() && reads.all(|k| k == 0)
+            })
+    }
+
     /// Baseline code's own entry count crossing a sampling point.
     #[cfg(feature = "host")]
     pub fn native_tick(&mut self, id: FuncId, interner: &crate::intern::Interner) {
@@ -4704,7 +4734,14 @@ impl ExecutionEngine {
             return;
         }
         if self.propose_top_tier(idx, count) {
-            self.request_tier_up(id, interner);
+            // The top tier speculates on what the baseline saw, so a
+            // loop whose element reads have not run yet puts it off, up
+            // to a limit that a loop which never runs cannot move.
+            if count < self.top_tier_queue_at().saturating_mul(8) && self.has_unprofiled_loop(id) {
+                self.promote_retry_at[idx] = count.saturating_mul(2);
+            } else {
+                self.request_tier_up(id, interner);
+            }
         }
         let Some(cell) = self.tier_cells.get(idx) else {
             return;

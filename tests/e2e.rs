@@ -5167,6 +5167,61 @@ System.print("%(sum) %(r) %(acc.a)")
 }
 
 #[test]
+fn e2e_top_tier_waits_for_a_later_loops_reads() {
+    // A call's first loop alone reaches the top tier's threshold. The
+    // compile waits until the second loop has run in baseline code, so
+    // its element read is guarded as a Num too, and a string there fails
+    // the guard.
+    let src = r#"
+class Two {
+  static total(xs, ys) {
+    var t = 0
+    var i = 0
+    while (i < xs.count) {
+      t = t + xs[i]
+      i = i + 1
+    }
+    i = 0
+    while (i < ys.count) {
+      var y = ys[i]
+      t = t + (y is Num ? y : y.count)
+      i = i + 1
+    }
+    return t
+  }
+}
+var xs = List.filled(100, 1)
+var s = 0
+for (k in 0...40000) s = s + Two.total(xs, xs)
+var ys = List.filled(100, 1)
+ys[50] = "abc"
+System.print("%(s) %(Two.total(xs, ys))")
+"#;
+    let run = |mode: ExecutionMode| {
+        let config = VMConfig {
+            execution_mode: mode,
+            jit_threshold: 20,
+            opt_threshold: 40,
+            ..VMConfig::default()
+        };
+        let mut vm = VM::new(config);
+        vm.output_buffer = Some(String::new());
+        let result = vm.interpret("main", src);
+        let output = vm.take_output();
+        (result, output, vm.engine.deopt_exits)
+    };
+    let (r0, expected, _) = run(ExecutionMode::Interpreter);
+    assert!(matches!(r0, InterpretResult::Success));
+    assert_eq!(expected.trim(), "8000000 202");
+    let (r1, output, deopts) = run(ExecutionMode::Tiered);
+    assert!(matches!(r1, InterpretResult::Success));
+    assert_eq!(output, expected);
+    if wren_lift::codegen::top_tier() != wren_lift::codegen::TopTier::Off {
+        assert_eq!(deopts, 1, "the guard on `ys[i]` fires exactly once");
+    }
+}
+
+#[test]
 fn e2e_top_tier_element_read_speculation_deopts() {
     // The top tier guards a list read the baseline only ever saw answer
     // a Num. A list holding a string later fails that guard; the
